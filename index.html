@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Programming Quiz Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+            overflow: hidden;
+            min-height: 500px;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #8b5cf6, #a855f7);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .level-indicator {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .score-board {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .welcome-screen, .level-select, .quiz-container, .results-screen {
+            text-align: center;
+        }
+
+        .welcome-screen h2 {
+            color: #6b46c1;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+
+        .welcome-screen p {
+            color: #666;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #8b5cf6, #a855f7);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px;
+            box-shadow: 0 5px 15px rgba(139, 92, 246, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(139, 92, 246, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .level-btn {
+            display: block;
+            width: 300px;
+            margin: 15px auto;
+            background: linear-gradient(45deg, #6366f1, #8b5cf6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .level-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .level-btn:hover::before {
+            left: 100%;
+        }
+
+        .question-container {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid #e2e8f0;
+        }
+
+        .question-number {
+            color: #8b5cf6;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .question-text {
+            font-size: 1.3rem;
+            color: #374151;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .option {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+            text-align: left;
+        }
+
+        .option:hover {
+            border-color: #8b5cf6;
+            background: #f3f4f6;
+            transform: translateX(5px);
+        }
+
+        .option.selected {
+            border-color: #8b5cf6;
+            background: linear-gradient(135deg, #ede9fe, #ddd6fe);
+            color: #6b46c1;
+            font-weight: bold;
+        }
+
+        .option.correct {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #ecfdf5, #d1fae5);
+            color: #065f46;
+        }
+
+        .option.incorrect {
+            border-color: #ef4444;
+            background: linear-gradient(135deg, #fef2f2, #fecaca);
+            color: #991b1b;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+
+        .progress-bar {
+            background: #e5e7eb;
+            height: 8px;
+            border-radius: 4px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(45deg, #8b5cf6, #a855f7);
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .results-screen h2 {
+            color: #6b46c1;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            color: #8b5cf6;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .performance {
+            background: linear-gradient(135deg, #f8fafc, #e2e8f0);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .timer {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 15px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .pulse {
+            animation: pulse 0.6s ease-in-out;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                min-height: auto;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .level-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="score-board">Score: <span id="totalScore">0</span></div>
+            <div class="timer hidden">Time: <span id="timeLeft">30</span>s</div>
+            <h1>🎯 Programming Quiz Game</h1>
+            <div class="level-indicator">
+                <span id="currentLevel">Welcome!</span>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Welcome Screen -->
+            <div id="welcomeScreen" class="welcome-screen">
+                <h2>🚀 Test Your Programming Knowledge!</h2>
+                <p>
+                    Get ready for an exciting journey through the world of programming languages, algorithms, and web development.<br>
+                    Start with Level 1 (Algorithms & C) and progress to more challenging levels!
+                </p>
+                <button class="btn" onclick="showLevelSelect()">Start Game</button>
+            </div>
+
+            <!-- Level Selection -->
+            <div id="levelSelect" class="level-select hidden">
+                <h2>Choose Your Level</h2>
+                <button class="btn level-btn" onclick="startQuiz(1)">
+                    <strong>Level 1 - Beginner</strong><br>
+                    Algorithms & C Programming
+                </button>
+                <button class="btn level-btn" onclick="startQuiz(2)">
+                    <strong>Level 2 - Intermediate</strong><br>
+                    Python & JavaScript Basics
+                </button>
+                <button class="btn level-btn" onclick="startQuiz(3)">
+                    <strong>Level 3 - Advanced</strong><br>
+                    HTML, CSS & JavaScript
+                </button>
+                <button class="btn level-btn" onclick="startQuiz(4)">
+                    <strong>Level 4 - Expert</strong><br>
+                    Web Development & Advanced Topics
+                </button>
+            </div>
+
+            <!-- Quiz Container -->
+            <div id="quizContainer" class="quiz-container hidden">
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="question-container">
+                    <div class="question-number">
+                        Question <span id="questionNumber">1</span> of <span id="totalQuestions">5</span>
+                    </div>
+                    <div class="question-text" id="questionText"></div>
+                    <div class="options" id="optionsContainer"></div>
+                </div>
+
+                <div class="navigation">
+                    <button class="btn" id="prevBtn" onclick="previousQuestion()" style="display: none;">Previous</button>
+                    <button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next</button>
+                </div>
+            </div>
+
+            <!-- Results Screen -->
+            <div id="resultsScreen" class="results-screen hidden">
+                <h2>🎉 Quiz Complete!</h2>
+                <div class="score-display" id="finalScore">0/0</div>
+                <div class="performance" id="performanceMessage"></div>
+                <div style="margin: 20px 0;">
+                    <p><strong>Points Earned:</strong> <span id="earnedPoints">0</span> points</p>
+                    <p><strong>Total Points:</strong> <span id="totalPoints">0</span> points</p>
+                </div>
+                <button class="btn" onclick="showLevelSelect()">Choose Another Level</button>
+                <button class="btn" onclick="restartCurrentLevel()">Retry Level</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let currentLevel = 1;
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let totalScore = parseInt(localStorage.getItem('totalScore') || '0');
+        let selectedAnswer = null;
+        let timeLeft = 30;
+        let timer = null;
+        let currentQuestions = [];
+
+        // Update total score display
+        document.getElementById('totalScore').textContent = totalScore;
+
+        // Questions Database
+        const questionSets = {
+            1: [ // Level 1: C Programming Basics
+                {
+                    question: "ما هي الدالة المستخدمة لطباعة النص في لغة C؟",
+                    options: ["print()", "printf()", "cout", "echo"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما هو الرمز الصحيح للتعليق في لغة C؟",
+                    options: ["# تعليق", "<!-- تعليق -->", "// تعليق", "/* تعليق */"],
+                    correct: 2,
+                    points: 10
+                },
+                {
+                    question: "ما هي الدالة الرئيسية في برنامج C؟",
+                    options: ["start()", "main()", "begin()", "run()"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما نوع البيانات المستخدم لتخزين الأعداد الصحيحة في C؟",
+                    options: ["float", "char", "int", "string"],
+                    correct: 2,
+                    points: 10
+                },
+                {
+                    question: "ما هو الرمز المستخدم لإنهاء السطر في C؟",
+                    options: [".", ",", ";", ":"],
+                    correct: 2,
+                    points: 10
+                },
+                {
+                    question: "ما هي المكتبة القياسية للإدخال والإخراج في C؟",
+                    options: ["iostream", "stdio.h", "stdlib.h", "string.h"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "كيف نقرأ رقم صحيح من المستخدم في C؟",
+                    options: ["scanf(\"%d\", &x)", "read(x)", "input(x)", "cin >> x"],
+                    correct: 0,
+                    points: 10
+                },
+                {
+                    question: "ما نوع البيانات المستخدم لتخزين حرف واحد؟",
+                    options: ["int", "char", "string", "character"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما هو الناتج من: 10 / 3 في C؟",
+                    options: ["3.33", "3", "4", "Error"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "أي من التالي يستخدم للأعداد العشرية؟",
+                    options: ["int", "char", "float", "double"],
+                    correct: 3,
+                    points: 10
+                }
+            ],
+            2: [ // Level 2: HTML, CSS & JavaScript
+                {
+                    question: "ما هو الوسم المستخدم لإنشاء عنوان رئيسي في HTML؟",
+                    options: ["<head>", "<h1>", "<title>", "<header>"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "في CSS، ما الخاصية المستخدمة لتغيير لون الخلفية؟",
+                    options: ["color", "bg-color", "background-color", "bgcolor"],
+                    correct: 2,
+                    points: 10
+                },
+                {
+                    question: "ما هو الوسم المستخدم لإدراج صورة في HTML؟",
+                    options: ["<image>", "<img>", "<picture>", "<photo>"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "في JavaScript، كيف نعرف متغير؟",
+                    options: ["variable x", "var x", "int x", "define x"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما الوسم المستخدم لإنشاء فقرة نصية في HTML؟",
+                    options: ["<paragraph>", "<p>", "<text>", "<para>"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما الوسم المستخدم لإنشاء رابط في HTML؟",
+                    options: ["<link>", "<a>", "<href>", "<url>"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "في CSS، كيف نغير حجم الخط؟",
+                    options: ["text-size", "font-size", "size", "text-height"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "في JavaScript، كيف نطبع رسالة في Console؟",
+                    options: ["print()", "console.log()", "echo()", "write()"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما الوسم المستخدم لإنشاء قائمة غير مرتبة؟",
+                    options: ["<list>", "<ul>", "<ol>", "<li>"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "في CSS، ما الخاصية لتغيير لون النص؟",
+                    options: ["text-color", "font-color", "color", "foreground"],
+                    correct: 2,
+                    points: 10
+                }
+            ],
+            3: [ // Level 3: Python Programming
+                {
+                    question: "ما هي الدالة المستخدمة للطباعة في Python؟",
+                    options: ["printf()", "print()", "echo()", "cout"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "كيف نكتب تعليق في Python؟",
+                    options: ["// تعليق", "/* تعليق */", "# تعليق", "<!-- تعليق -->"],
+                    correct: 2,
+                    points: 10
+                },
+                {
+                    question: "ما هو نوع البيانات للنص في Python؟",
+                    options: ["text", "string", "str", "char"],
+                    correct: 2,
+                    points: 10
+                },
+                {
+                    question: "ما الناتج من: len('Hello')",
+                    options: ["4", "5", "6", "Error"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "كيف نقرأ مدخلات المستخدم في Python؟",
+                    options: ["read()", "input()", "scanf()", "get()"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما الناتج من: type(5.5)",
+                    options: ["int", "float", "double", "number"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "كيف نعرف قائمة (List) في Python؟",
+                    options: ["list = (1,2,3)", "list = [1,2,3]", "list = {1,2,3}", "list = <1,2,3>"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما الدالة المستخدمة لتحويل نص إلى رقم صحيح؟",
+                    options: ["str()", "int()", "float()", "num()"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "كيف نعرف القاموس (Dictionary) في Python؟",
+                    options: ["dict = []", "dict = ()", "dict = {}", "dict = <>"],
+                    correct: 2,
+                    points: 10
+                },
+                {
+                    question: "ما الناتج من: 'Hello' * 3",
+                    options: ["Error", "HelloHelloHello", "Hello 3", "3 Hello"],
+                    correct: 1,
+                    points: 10
+                }
+            ],
+            4: [ // Level 4: Java & PHP
+                {
+                    question: "ما هي الكلمة المفتاحية لإنشاء class في Java؟",
+                    options: ["class", "Class", "define", "create"],
+                    correct: 0,
+                    points: 10
+                },
+                {
+                    question: "في PHP، كيف نبدأ كتابة كود PHP؟",
+                    options: ["<php>", "<?php", "<script>", "<?"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما هو الامتداد الصحيح لملفات Java؟",
+                    options: [".java", ".jav", ".class", ".j"],
+                    correct: 0,
+                    points: 10
+                },
+                {
+                    question: "في PHP، ما الرمز المستخدم للمتغيرات؟",
+                    options: ["@", "#", "$", "&"],
+                    correct: 2,
+                    points: 10
+                },
+                {
+                    question: "ما هي الدالة الرئيسية في Java؟",
+                    options: ["start()", "main()", "run()", "begin()"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "في PHP، كيف نطبع نص؟",
+                    options: ["print()", "echo", "printf()", "جميع ما سبق"],
+                    correct: 3,
+                    points: 10
+                },
+                {
+                    question: "في Java، ما نوع البيانات للنصوص؟",
+                    options: ["String", "Text", "Char", "str"],
+                    correct: 0,
+                    points: 10
+                },
+                {
+                    question: "ما الامتداد الصحيح لملفات PHP؟",
+                    options: [".ph", ".php", ".html", ".phps"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "في Java، كيف نطبع نص؟",
+                    options: ["print()", "System.out.println()", "echo", "printf()"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "في PHP، كيف ننهي السطر البرمجي؟",
+                    options: [".", ",", ";", ":"],
+                    correct: 2,
+                    points: 10
+                }
+            ],
+            5: [ // Level 5: Artificial Intelligence
+                {
+                    question: "ما معنى AI بالعربية؟",
+                    options: ["الذكاء الاصطناعي", "البرمجة المتقدمة", "تعلم الآلة", "الروبوتات"],
+                    correct: 0,
+                    points: 10
+                },
+                {
+                    question: "ما هي المكتبة الأشهر للذكاء الاصطناعي في Python؟",
+                    options: ["NumPy", "TensorFlow", "Django", "Flask"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما هو Machine Learning؟",
+                    options: ["لغة برمجة", "تعلم الآلة", "نظام تشغيل", "قاعدة بيانات"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما هو ChatGPT؟",
+                    options: ["قاعدة بيانات", "نموذج لغة ذكاء اصطناعي", "متصفح ويب", "لغة برمجة"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما هي الشبكات العصبية (Neural Networks)؟",
+                    options: ["شبكات إنترنت", "نماذج مستوحاة من الدماغ البشري", "كابلات كمبيوتر", "برامج أمان"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما معنى Deep Learning؟",
+                    options: ["التعلم السطحي", "التعلم العميق", "التعلم السريع", "التعلم البطيء"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "أي من التالي من تطبيقات الذكاء الاصطناعي؟",
+                    options: ["التعرف على الصور", "معالجة اللغة", "السيارات ذاتية القيادة", "جميع ما سبق"],
+                    correct: 3,
+                    points: 10
+                },
+                {
+                    question: "ما هي خوارزميات التعلم الموجه (Supervised Learning)؟",
+                    options: ["التعلم بدون بيانات", "التعلم من بيانات معنونة", "التعلم العشوائي", "التعلم الآلي"],
+                    correct: 1,
+                    points: 10
+                },
+                {
+                    question: "ما هو NLP؟",
+                    options: ["معالجة اللغات الطبيعية", "برمجة الشبكات", "تعلم الآلة", "قواعد البيانات"],
+                    correct: 0,
+                    points: 10
+                },
+                {
+                    question: "من رواد الذكاء الاصطناعي الحديث؟",
+                    options: ["OpenAI", "Google DeepMind", "Meta AI", "جميع ما سبق"],
+                    correct: 3,
+                    points: 10
+                }
+            ]
+        };
+
+        // Game Functions
+        function showLevelSelect() {
+            document.getElementById('welcomeScreen').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.add('hidden');
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('levelSelect').classList.remove('hidden');
+            document.getElementById('currentLevel').textContent = 'Choose Your Level';
+        }
+
+        function startQuiz(level) {
+            currentLevel = level;
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedAnswer = null;
+            
+            currentQuestions = [...questionSets[level]];
+            
+            document.getElementById('levelSelect').classList.add('hidden');
+            document.getElementById('quizContainer').classList.remove('hidden');
+            
+            const levelNames = {
+                1: 'Level 1: Algorithms & C Programming',
+                2: 'Level 2: Python & JavaScript Basics', 
+                3: 'Level 3: HTML, CSS & JavaScript',
+                4: 'Level 4: Web Development & Advanced Topics'
+            };
+            
+            document.getElementById('currentLevel').textContent = levelNames[level];
+            document.getElementById('totalQuestions').textContent = currentQuestions.length;
+            
+            // Start timer for levels 3 and 4
+            if (level >= 3) {
+                document.querySelector('.timer').classList.remove('hidden');
+                startTimer();
+            } else {
+                document.querySelector('.timer').classList.add('hidden');
+            }
+            
+            showQuestion();
+        }
+
+        function startTimer() {
+            timeLeft = 30;
+            document.getElementById('timeLeft').textContent = timeLeft;
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                document.getElementById('timeLeft').textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    nextQuestion(); // Auto move to next question
+                }
+            }, 1000);
+        }
+
+        function showQuestion() {
+            const question = currentQuestions[currentQuestionIndex];
+            
+            document.getElementById('questionNumber').textContent = currentQuestionIndex + 1;
+            document.getElementById('questionText').textContent = question.question;
+            
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.textContent = option;
+                optionDiv.onclick = () => selectOption(index, optionDiv);
+                optionsContainer.appendChild(optionDiv);
+            });
+            
+            // Update progress
+            const progress = ((currentQuestionIndex + 1) / currentQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            // Update navigation buttons
+            document.getElementById('prevBtn').style.display = currentQuestionIndex > 0 ? 'block' : 'none';
+            document.getElementById('nextBtn').disabled = true;
+            document.getElementById('nextBtn').textContent = 
+                currentQuestionIndex === currentQuestions.length - 1 ? 'Results' : 'Next';
+            
+            selectedAnswer = null;
+            
+            // Reset timer for timed levels
+            if (currentLevel >= 3) {
+                clearInterval(timer);
+                startTimer();
+            }
+        }
+
+        function selectOption(index, optionDiv) {
+            // Remove previous selection
+            document.querySelectorAll('.option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Select current option
+            optionDiv.classList.add('selected');
+            optionDiv.classList.add('pulse');
+            selectedAnswer = index;
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function nextQuestion() {
+            if (selectedAnswer === null && currentLevel < 3) return;
+            
+            // Clear timer
+            if (currentLevel >= 3) {
+                clearInterval(timer);
+            }
+            
+            // Check answer and show feedback
+            const question = currentQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+            
+            options.forEach((option, index) => {
+                if (index === question.correct) {
+                    option.classList.add('correct');
+                } else if (index === selectedAnswer && selectedAnswer !== question.correct) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            // Update score
+            if (selectedAnswer === question.correct) {
+                score += question.points;
+                totalScore += question.points;
+                localStorage.setItem('totalScore', totalScore.toString());
+                document.getElementById('totalScore').textContent = totalScore;
+            }
+            
+            // Wait a moment to show feedback, then continue
+            setTimeout(() => {
+                currentQuestionIndex++;
+                
+                if (currentQuestionIndex >= currentQuestions.length) {
+                    showResults();
+                } else {
+                    showQuestion();
+                }
+            }, 1500);
+        }
+
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('quizContainer').classList.add('hidden');
+            document.getElementById('resultsScreen').classList.remove('hidden');
+            document.querySelector('.timer').classList.add('hidden');
+            
+            if (timer) clearInterval(timer);
+            
+            const totalPossible = currentQuestions.reduce((sum, q) => sum + q.points, 0);
+            const percentage = (score / totalPossible) * 100;
+            
+            document.getElementById('finalScore').textContent = `${score}/${totalPossible}`;
+            document.getElementById('earnedPoints').textContent = score;
+            document.getElementById('totalPoints').textContent = totalScore;
+            
+            let performanceMessage = '';
+            let emoji = '';
+            
+            if (percentage >= 90) {
+                performanceMessage = 'Excellent! Outstanding performance! 🏆';
+                emoji = '🌟';
+            } else if (percentage >= 70) {
+                performanceMessage = 'Very Good! Keep up the great work! 👏';
+                emoji = '🎉';
+            } else if (percentage >= 50) {
+                performanceMessage = 'Good! You can do even better! 💪';
+                emoji = '👍';
+            } else {
+                performanceMessage = 'Needs improvement. Don\'t give up! 📚';
+                emoji = '💡';
+            }
+            
+            document.getElementById('performanceMessage').innerHTML = 
+                `<h3>${emoji} ${performanceMessage}</h3><p>Success Rate: ${percentage.toFixed(1)}%</p>`;
+        }
+
+        function restartCurrentLevel() {
+            startQuiz(currentLevel);
+        }
+
+        // Initialize game
+        document.addEventListener('DOMContentLoaded', function() {
+            // Show welcome screen
+            document.getElementById('totalScore').textContent = totalScore;
+        });
+    </script>
+</body>
+</html>
